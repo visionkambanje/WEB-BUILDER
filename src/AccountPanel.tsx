@@ -46,21 +46,31 @@ export default function AccountPanel({ onSessionChange }: Props) {
     setNotice(error?.message || 'Signed out.');
   }
 
-  return <div style={{minWidth:260,maxWidth:340,padding:16,border:'1px solid #343449',borderRadius:12,background:'#171725',color:'#f5f4ff'}}>
-    {session ? <>
-      <div style={{fontSize:11,letterSpacing:1.2,color:'#aaa8c4',marginBottom:8}}>SIGNED IN</div>
-      <b style={{display:'block',overflowWrap:'anywhere',marginBottom:12}}>{session.user.email}</b>
-      <button className="connect-btn" onClick={signOut}>Sign out</button>
-    </> : <>
-      <div style={{fontSize:11,letterSpacing:1.2,color:'#aaa8c4',marginBottom:8}}>CLOUD ACCOUNT</div>
-      <h3 style={{margin:'0 0 12px'}}>{mode === 'signup' ? 'Create account' : 'Welcome back'}</h3>
-      <label style={{display:'block',fontSize:10,letterSpacing:1.2,marginBottom:5}}>EMAIL</label>
-      <input style={{width:'100%',boxSizing:'border-box',marginBottom:10}} type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/>
-      <label style={{display:'block',fontSize:10,letterSpacing:1.2,marginBottom:5}}>PASSWORD</label>
-      <input style={{width:'100%',boxSizing:'border-box',marginBottom:12}} type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 6 characters"/>
-      <button className="connect-btn" disabled={busy || !email.trim() || password.length < 6} onClick={submit}>{busy ? 'Please wait…' : mode === 'signup' ? 'Create account' : 'Sign in'}</button>
-      <button className="outline-btn" style={{marginTop:8,width:'100%'}} onClick={()=>{setMode(mode === 'signup' ? 'signin' : 'signup');setNotice('')}}>{mode === 'signup' ? 'Already registered? Sign in' : 'New here? Create account'}</button>
-    </>}
-    {notice && <p style={{fontSize:12,color:'#c7c5e2',margin:'12px 0 0',overflowWrap:'anywhere'}}>{notice}</p>}
+  return <div className="betron-auth">
+    <section className="betron-auth-form">
+      <div className="betron-auth-mark"><span>B</span></div>
+      <div className="betron-auth-eyebrow">BETRON WORKSPACE</div>
+      {session ? <>
+        <h2>Your workspace, ready.</h2>
+        <p className="betron-auth-subtitle">You’re signed in and your projects can sync to the cloud.</p>
+        <div className="betron-auth-email">{session.user.email}</div>
+        <button className="betron-auth-primary" onClick={signOut}>Sign out</button>
+      </> : <>
+        <h2>{mode === 'signup' ? 'Create your account' : 'Welcome back'}</h2>
+        <p className="betron-auth-subtitle">{mode === 'signup' ? 'A little space to bring your ideas to life.' : 'Sign in to pick up where you left off.'}</p>
+        <label className="betron-auth-label">EMAIL ADDRESS</label>
+        <input className="betron-auth-input" type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/>
+        <label className="betron-auth-label">PASSWORD</label>
+        <input className="betron-auth-input" type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 6 characters"/>
+        <button className="betron-auth-primary" disabled={busy || !email.trim() || password.length < 6} onClick={submit}>{busy ? 'Please wait…' : mode === 'signup' ? 'Create account' : 'Sign in'}</button>
+        <button className="betron-auth-switch" onClick={()=>{setMode(mode === 'signup' ? 'signin' : 'signup');setNotice('')}}>{mode === 'signup' ? 'Already have an account? Sign in' : 'New to BETRON? Create account'}</button>
+      </>}
+      {notice && <p className="betron-auth-notice">{notice}</p>}
+      <div className="betron-auth-foot">Made for ideas that deserve to exist.</div>
+    </section>
+    <aside className="betron-auth-art">
+      <div className="betron-auth-orb"></div>
+      <div className="betron-auth-art-copy"><span>YOUR NEXT IDEA</span><h3>Make something<br/><em>that feels like you.</em></h3><p>From a simple thought to a website you’re proud to share.</p></div>
+      <div className="betron-auth-art-bottom">BETRON <span>·</span> YOUR CREATIVE WORKSPACE</div>
+    </aside>
   </div>;
-}
