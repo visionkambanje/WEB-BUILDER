@@ -20,7 +20,7 @@ export default function App() {
   const [accent,setAccent]=useState('#7167ff');
   const [projectName,setProjectName]=useState('Untitled masterpiece');
   const [error,setError]=useState('');
-  useEffect(()=>{ if(!html){setHtml('');setCode('');}},[]);
+  useEffect(()=>{\n    try{const saved=localStorage.getItem('inchx_current_project');if(saved){const project=JSON.parse(saved);setHtml(project.html||'');setCode(project.code||project.html||'');setProjectName(project.projectName||'Untitled masterpiece');setAccent(project.accent||'#7167ff');}}catch(e){console.warn('Could not restore saved project',e);}\n  },[]);\n  useEffect(()=>{\n    try{localStorage.setItem('inchx_current_project',JSON.stringify({html,code,projectName,accent,updatedAt:new Date().toISOString()}));}catch(e){console.warn('Could not save project locally',e);}\n  },[html,code,projectName,accent]);\n  function publish(){\n    if(!html){setError('Generate a website first, then use Publish.');return;}\n    download();\n    setError('Website HTML downloaded. To publish it online, upload the file to a hosting provider. Direct GitHub publishing needs a secure server-side connection, which is not configured yet.');\n  }
   function saveKey(){localStorage.setItem('inchx_gemini_key',apiKey.trim());setApiKey(apiKey.trim());setKeyModal(false);}
   async function generate(userPrompt:string){
     if(!userPrompt.trim()||busy)return;
@@ -45,7 +45,7 @@ export default function App() {
   return <div className="studio">
     <header className="topbar"><div className="brand"><div className="brand-symbol"><Sparkles size={19}/></div><div className="brand-words"><b>INCHX<span>®</span></b><small>WEBSITE STUDIO</small></div><span className="brand-divider"/><div className="project-title">{projectName}<span className="saved"><Check size={12}/> Local draft</span></div></div>
       <div className="topcenter"><span className="top-pill"><span className="live"/> AI STUDIO</span><span className="top-pipe"/><span className="top-muted">A new canvas awaits</span></div>
-      <div className="top-actions"><button className="quiet-btn" onClick={()=>setKeyModal(true)} title="Gemini settings"><KeyRound size={15}/></button><button className="outline-btn" onClick={download}><Download size={15}/> Export</button><button className="publish-btn" onClick={()=>setError('Export your website HTML, then deploy it with your preferred hosting provider. Publishing integration is coming next.')}><Rocket size={15}/> Publish <ExternalLink size={12}/></button></div>
+      <div className="top-actions"><button className="quiet-btn" onClick={()=>setKeyModal(true)} title="Gemini settings"><KeyRound size={15}/></button><button className="outline-btn" onClick={download}><Download size={15}/> Export</button><button className="publish-btn" onClick={publish}><Rocket size={15}/> Publish <ExternalLink size={12}/></button></div>
     </header>
     <div className="layout">
       {leftOpen&&<aside className="left-panel"><div className="panel-heading"><div className="heading-icon"><MessageSquareText size={15}/></div><span>CREATIVE ASSISTANT</span><button className="micro-btn" onClick={()=>setLeftOpen(false)}><PanelLeftClose size={15}/></button></div>
