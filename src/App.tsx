@@ -10,7 +10,7 @@ export default function App() {
   const [code,setCode]=useState('');
   const [messages,setMessages]=useState<Message[]>([{role:'assistant',text:'Hey, creator. Tell me what you’re imagining — I’ll turn it into a real website. We can refine it together.'}]);
   const [apiKey,setApiKey]=useState(()=>localStorage.getItem('inchx_gemini_key')||'');
-  const [model,setModel]=useState('gemini-2.5-flash');
+  const [model,setModel]=useState('gemini-3.5-flash-lite');
   const [keyModal,setKeyModal]=useState(false);
   const [busy,setBusy]=useState(false);
   const [view,setView]=useState<'preview'|'code'>('preview');
@@ -28,12 +28,12 @@ export default function App() {
     setBusy(true);setError('');
     setMessages(m=>[...m,{role:'user',text:userPrompt}]);setPrompt('');
     try{
-      const history=messages.slice(-8).map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.text}]}));
-      const system='You are INCHX Studio, an expert award-winning web designer and frontend engineer. Generate a complete, polished, responsive standalone HTML document. Include all CSS in <style> and any needed vanilla JS in <script>. Use modern visual storytelling, strong visual hierarchy, rich gradients, original CSS art, beautiful typography, deliberate spacing, accessible contrast, mobile responsiveness and real detailed content. Do not make generic templates. No external libraries. Return only raw HTML, no markdown fences. User wants: '+userPrompt+' Brand accent color: '+accent+'. Prior chat context: '+messages.slice(-4).map(m=>m.role+': '+m.text).join('\n');
-      const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent?key='+encodeURIComponent(apiKey),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[...history,{role:'user',parts:[{text:system}]}],generationConfig:{temperature:0.8,maxOutputTokens:8192}})});
+      const system='You are INCHX Studio, an expert award-winning web designer and frontend engineer. Generate a complete, polished, responsive standalone HTML document. Include all CSS in <style> and any needed vanilla JS in <script>. Use modern visual storytelling, strong visual hierarchy, rich gradients, original CSS art, beautiful typography, deliberate spacing, accessible contrast, mobile responsiveness and real detailed content. Do not make generic templates. No external libraries. Return only raw HTML, no markdown fences. User wants: '+userPrompt+' Brand accent color: '+accent+'. Prior chat context: '+messages.slice(-4).map(m=>m.role+': '+m.text).join('\\n');
+      const response=await fetch('https://generativelanguage.googleapis.com/v1beta/interactions',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':apiKey.trim()},body:JSON.stringify({model,input:system,store:false,generation_config:{temperature:0.8,max_output_tokens:8192}})});
       const data=await response.json();
       if(!response.ok)throw new Error(data?.error?.message||'Gemini request failed. Check the API key or selected model.');
-      let result=data?.candidates?.[0]?.content?.parts?.map((p:any)=>p.text||'').join('')||'';
+      const outputSteps=data?.steps?.filter((step:any)=>step.type==='model_output')||[];
+      let result=outputSteps.flatMap((step:any)=>step.content||[]).map((part:any)=>part.text||'').join('')||data?.outputs?.map((part:any)=>part.text||'').join('')||'';
       result=result.replace(/^\s*```(?:html)?/i,'').replace(/```\s*$/,'').trim();
       if(!result.toLowerCase().includes('<html'))result='<!doctype html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>'+result+'</body></html>';
       setHtml(result);setCode(result);setProjectName(userPrompt.split(/[.!?]/)[0].slice(0,36)||'New website');
@@ -65,6 +65,6 @@ export default function App() {
         </div></aside>}
     </div>
     {error&&<div className="toast"><span>{error}</span><button onClick={()=>setError('')}><X size={14}/></button></div>}
-    {keyModal&&<div className="modal-backdrop" onClick={()=>setKeyModal(false)}><div className="key-modal" onClick={e=>e.stopPropagation()}><button className="modal-x" onClick={()=>setKeyModal(false)}><X size={17}/></button><div className="key-icon"><KeyRound size={20}/></div><div className="modal-eyebrow">MODEL CONNECTION</div><h2>Connect your creative engine.</h2><p>Use a Gemini API key from Google AI Studio. The key is stored in this browser only and calls are made directly to Google's API.</p><label>GEMINI API KEY</label><input type="password" value={apiKey} onChange={e=>setApiKey(e.target.value)} placeholder="Paste your API key here"/><label>MODEL</label><select value={model} onChange={e=>setModel(e.target.value)}><option value="gemini-2.5-flash">Gemini 2.5 Flash</option><option value="gemini-2.0-flash">Gemini 2.0 Flash</option></select><div className="key-warning">Private-use prototype: browser storage is not a secure secret vault. Avoid using this on shared computers. Never commit your API key to GitHub.</div><button className="connect-btn" onClick={saveKey}><Check size={16}/> Save connection</button><a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer">Get a Gemini API key <ExternalLink size={12}/></a></div></div>}
+    {keyModal&&<div className="modal-backdrop" onClick={()=>setKeyModal(false)}><div className="key-modal" onClick={e=>e.stopPropagation()}><button className="modal-x" onClick={()=>setKeyModal(false)}><X size={17}/></button><div className="key-icon"><KeyRound size={20}/></div><div className="modal-eyebrow">MODEL CONNECTION</div><h2>Connect your creative engine.</h2><p>Use a Gemini API key from Google AI Studio. The key is stored in this browser only and calls are made directly to Google's API.</p><label>GEMINI API KEY</label><input type="password" value={apiKey} onChange={e=>setApiKey(e.target.value)} placeholder="Paste your API key here"/><label>MODEL</label><select value={model} onChange={e=>setModel(e.target.value)}><option value="gemini-3.5-flash-lite">Gemini 3.5 Flash Lite</option></select><div className="key-warning">Private-use prototype: browser storage is not a secure secret vault. Avoid using this on shared computers. Never commit your API key to GitHub.</div><button className="connect-btn" onClick={saveKey}><Check size={16}/> Save connection</button><a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer">Get a Gemini API key <ExternalLink size={12}/></a></div></div>}
   </div>;
 }
