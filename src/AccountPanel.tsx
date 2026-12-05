@@ -74,3 +74,5 @@ export default function AccountPanel({ onSessionChange }: Props) {
       <div className="betron-auth-art-bottom">BETRON <span>·</span> YOUR CREATIVE WORKSPACE</div>
     </aside>
   </div>;
+
+}
